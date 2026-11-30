@@ -21,7 +21,7 @@
       (reset! (beckon/signal-atom signal)
               #{(fn []
                   (let [effective-callbacks @callbacks]
-                    (log/warnf "Intercepted OS Signal '%s'. Calling '%d' callbacks..." signal (count effective-callbacks))
+                    (log/infof "Intercepted OS Signal '%s'. Calling '%d' callbacks..." signal (count effective-callbacks))
                     (doseq [cb effective-callbacks]
                       (try
                         (cb signal)
