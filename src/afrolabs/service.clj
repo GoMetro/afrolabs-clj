@@ -87,6 +87,16 @@
              (catch Throwable _ nil))
         nil))))
 
+(defonce ^:private running (atom nil))
+
+(defn running-system
+  "Return the system `as-service` started, or nil before it is up and once it shuts down.
+
+  For inspection from a REPL. Do not halt it: `as-service` owns its lifecycle and stops it on
+  SIGINT/SIGTERM."
+  []
+  @running)
+
 (defn as-service
   "A service that /does logging/ is not an interactive terminal in prod and should not be writing ANSI color codes.
   - `logging-params` may have several values:
@@ -112,10 +122,12 @@
         (throw (ex-info "System has no health component; cannot wait on it."
                         {:components (keys ig-system)})))
 
+      (reset! running ig-system)
       (log/info "System started...")
       (-health/wait-while-healthy health-component)
 
       (log/info "Shutting down...")
+      (reset! running nil)
       (ig/halt! ig-system)
 
       (log/info "System completed orderly shutdown."))
